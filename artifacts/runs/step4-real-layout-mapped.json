@@ -1,0 +1,79 @@
+{
+  "backend": {
+    "use_real_lumerical": true,
+    "lumapi_path": "D:\\Program Files\\ANSYS Inc\\v251\\Lumerical\\api\\python\\lumapi.py",
+    "hide": true,
+    "save_layout_only": true,
+    "simulation_time_s": 8.0e-13
+  },
+  "simulation": {
+    "dimension": "3D",
+    "x_span_m": 6.62e-6,
+    "y_span_m": 6.62e-6,
+    "z_span_m": 4.78e-6,
+    "mesh": {
+      "dx_m": 2.0e-8,
+      "dy_m": 2.0e-8,
+      "dz_m": 2.0e-8
+    },
+    "boundary": {
+      "x_min": "PML",
+      "x_max": "PML",
+      "y_min": "PML",
+      "y_max": "PML",
+      "z_min": "PML",
+      "z_max": "PML",
+      "pml_layers": 12,
+      "pml_profile": "standard"
+    }
+  },
+  "geometry": {
+    "device_type": "bilayer_coupler",
+    "thick_substrate_m": 2.0e-6,
+    "thick_si_substrate_m": 5.5e-7,
+    "si_thickness_m": 2.2e-7,
+    "sin_thickness_m": 6.0e-7,
+    "etch_depth_m": 1.6e-7,
+    "space_si_sin_m": 1.0e-7,
+    "width_waveguide_m": 5.0e-7,
+    "size_design_x_m": 4.0e-6,
+    "size_design_y_m": 4.0e-6,
+    "length_waveguide_m": 1.31e-6,
+    "space_cladding_top_m": 1.31e-6,
+    "space_design_edge_m": 1.31e-6
+  },
+  "materials": {
+    "si": "Si (Silicon) - Palik",
+    "sin": "Si3N4 (Silicon Nitride) - Luke",
+    "cladding": "SiO2 (Glass) - Palik"
+  },
+  "source": {
+    "type": "gaussian",
+    "injection_axis": "z",
+    "wavelength_start_m": 1.25e-6,
+    "wavelength_stop_m": 1.37e-6
+  },
+  "monitors": {
+    "dft_xy": {
+      "enabled": true,
+      "monitor_type": "2D Z-normal"
+    },
+    "dft_xz": {
+      "enabled": true,
+      "monitor_type": "2D Y-normal"
+    },
+    "port_output": {
+      "enabled": true,
+      "mode_index": 1
+    }
+  },
+  "design": {
+    "si_pixel_size_m": 1.5e-8,
+    "sin_pixel_size_m": 1.5e-8,
+    "radius_si_m": 1.0e-7,
+    "radius_sin_m": 1.0e-7,
+    "beta_si": 5.0,
+    "beta_sin": 5.0,
+    "beta_penalty": 5.0
+  }
+}

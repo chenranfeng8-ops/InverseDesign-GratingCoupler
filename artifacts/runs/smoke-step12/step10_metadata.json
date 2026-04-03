@@ -1,0 +1,47 @@
+{
+  "run_id": "smoke-step12",
+  "stage": "step10_end_to_end_pipeline",
+  "status": "success",
+  "failed_stage": null,
+  "failure_message": null,
+  "stages": [
+    {
+      "stage": "step4",
+      "status": "success"
+    },
+    {
+      "stage": "step5",
+      "status": "success"
+    },
+    {
+      "stage": "step6",
+      "status": "success"
+    },
+    {
+      "stage": "step7",
+      "status": "success"
+    },
+    {
+      "stage": "step8",
+      "status": "success"
+    },
+    {
+      "stage": "step9",
+      "status": "success"
+    }
+  ],
+  "artifact_files": {
+    "config_snapshot": "artifacts\\runs\\smoke-step12\\config.snapshot.json",
+    "field_data": "artifacts\\runs\\smoke-step12\\field_data_minimal.json",
+    "log": "artifacts\\logs\\smoke-step12.log",
+    "monitor_results": "artifacts\\runs\\smoke-step12\\monitor_results.json",
+    "objective_forward": "artifacts\\runs\\smoke-step12\\objective_forward.json",
+    "constraints_result": "artifacts\\runs\\smoke-step12\\constraints_result.json",
+    "optimization_history": "artifacts\\runs\\smoke-step12\\optimization_history.json",
+    "final_parameter_snapshot": "artifacts\\runs\\smoke-step12\\final_parameter_snapshot.json",
+    "figure_structure_density": "artifacts\\figures\\smoke-step12__structure_density.png",
+    "figure_field_distribution": "artifacts\\figures\\smoke-step12__field_distribution.png",
+    "figure_objective_history": "artifacts\\figures\\smoke-step12__objective_history.png",
+    "gds": "artifacts\\gds\\smoke-step12.gds"
+  }
+}

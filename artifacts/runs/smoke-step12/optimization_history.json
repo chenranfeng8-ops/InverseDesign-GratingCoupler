@@ -1,0 +1,44 @@
+[
+  {
+    "step": 1,
+    "objective_value": 0.9824685487788869,
+    "penalty_value": 0.012941578172219127,
+    "objective_delta": -3.685207167458682e-05,
+    "grad_norm": 0.0474831600918774
+  },
+  {
+    "step": 2,
+    "objective_value": 0.9827836735547197,
+    "penalty_value": 0.012626453396386211,
+    "objective_delta": 0.0003151247758328424,
+    "grad_norm": 0.0648074069839721
+  },
+  {
+    "step": 3,
+    "objective_value": 0.9830831574401536,
+    "penalty_value": 0.012326969510952378,
+    "objective_delta": 0.00029948388543388216,
+    "grad_norm": 0.06480740698414342
+  },
+  {
+    "step": 4,
+    "objective_value": 0.9835098621931185,
+    "penalty_value": 0.01190026475798742,
+    "objective_delta": 0.0004267047529649126,
+    "grad_norm": 0.05099019513597884
+  },
+  {
+    "step": 5,
+    "objective_value": 0.9834471148803607,
+    "penalty_value": 0.01196301207074528,
+    "objective_delta": -6.274731275779377e-05,
+    "grad_norm": 0.03162277660171542
+  },
+  {
+    "step": 6,
+    "objective_value": 0.9836698621931196,
+    "penalty_value": 0.011740264757986372,
+    "objective_delta": 0.00022274731275884196,
+    "grad_norm": 0.0509901951358482
+  }
+]

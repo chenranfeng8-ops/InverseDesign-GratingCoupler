@@ -22,3 +22,506 @@
   - 清单覆盖实施计划要求的三大验收域
   - 每个验收域均包含通过/失败标准
 - 下一步：等待用户确认测试通过后，再执行 Step 2
+
+## 2026-04-02 - Step 2（已完成，等待你确认）
+
+- 当前步骤：实施计划 Step 2（建立最小工程骨架）
+- 完成状态：已完成（未进入 Step 3）
+- 本步动作：
+  - 创建最小目录结构：
+    - `src/config`、`src/backend`、`src/optimizer`、`src/postprocess`、`src/pipeline`
+    - `tests/unit`、`tests/integration`
+    - `artifacts/logs`、`artifacts/figures`、`artifacts/gds`、`artifacts/runs`
+  - 新增统一运行约定文档：`docs/run-conventions.md`
+  - 新增最小运行入口：`src/pipeline/main.py`
+  - 新增最小测试配置：`artifacts/runs/minimal-config.json`
+- 验证结果：
+  - 使用命令 `.venv\\Scripts\\python.exe -m src.pipeline.main --config artifacts/runs/minimal-config.json --run-id smoke-step2` 运行成功
+  - 控制台输出：`startup_success`、`params_loaded`
+  - 已生成：
+    - `artifacts/logs/smoke-step2.log`
+    - `artifacts/runs/smoke-step2/`
+- 额外记录（GitHub 远端）：
+  - 本地 Git 初始化与提交已完成（commit: `9559530`）
+  - 远端仓库创建/绑定受阻：当前环境无法写 `.git/config` 且无 `gh` CLI 可用，未能自动创建并推送到 GitHub
+- 下一步：等待你确认 Step 2 测试通过后，再执行 Step 3
+
+## 2026-04-02 - Step 3（已完成，等待你确认）
+
+- 当前步骤：实施计划 Step 3（参数模型与映射表）
+- 完成状态：已完成（未进入 Step 4）
+- 本步动作：
+  - 完整阅读 `memory-bank/` 文件并对齐 Step 2 已完成内容。
+  - 新增参数映射文档：`src/config/parameter-mapping.md`
+    - 内容包含 Tidy3D -> Lumerical 的参数映射、校验规则、官方文档链接、未核对项 TODO。
+  - 新增参数校验脚本：`src/config/validate_params.py`
+    - 校验维度、区域尺寸、边界条件、PML 参数、源注入轴、波长区间、监视器类型、模式索引、设计参数正值约束。
+  - 新增测试配置：
+    - `artifacts/runs/params-valid.json`
+    - `artifacts/runs/params-invalid.json`
+  - 输出校验日志：
+    - `artifacts/logs/step3-validation-valid.log`
+    - `artifacts/logs/step3-validation-invalid.log`
+- 验证结果：
+  - 合法配置：`VALIDATION_OK`
+  - 非法配置：`VALIDATION_FAILED`，并逐项返回错误列表（共 13 项）
+- 额外记录（GitHub 远端）：
+  - 已尝试推送至 `https://github.com/chenranfeng8-ops/InverseDesign-GratingCoupler`
+  - 受当前环境网络限制影响（无法连接 github.com:443），远端推送仍未完成
+- 下一步：等待你确认 Step 3 测试通过后，再执行 Step 4
+
+## 2026-04-02 - Step 4（已完成，等待你确认）
+
+- 当前步骤：实施计划 Step 4（打通 Lumerical 最小仿真闭环）
+- 完成状态：已完成（未进入 Step 5）
+- 本步动作：
+  - 完整阅读 `memory-bank/` 全部文件后开始实施。
+  - 新增后端模块：`src/backend/lumerical_minimal.py`
+    - 封装静态仿真闭环最小流程：几何、材料、光源、边界、监视器、仿真运行、场数据输出。
+  - 新增 Step 4 编排模块：`src/pipeline/step4_static_sim.py`
+    - 复用 Step 3 参数校验；
+    - 执行单次静态仿真（不含优化）；
+    - 输出配置快照、场数据文件、manifest、日志。
+  - 更新统一入口：`src/pipeline/main.py`
+    - 新增 `--stage step4` 执行分支；
+    - 保持 `step2` 入口兼容。
+  - 新增 Step 4 最小配置：`artifacts/runs/step4-static.json`。
+- 验证结果：
+  - 执行命令：
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step4 --config artifacts/runs/step4-static.json --run-id smoke-step4`
+  - 运行结果：成功，输出 `step4_success`。
+  - 已生成并可读取：
+    - 场数据文件：`artifacts/runs/smoke-step4/field_data_minimal.json`
+    - 日志文件：`artifacts/logs/smoke-step4.log`
+    - 运行清单：`artifacts/runs/smoke-step4/manifest.json`
+    - 参数快照：`artifacts/runs/smoke-step4/config.snapshot.json`
+  - 日志包含关键配置摘要：
+    - 波长：`wavelength_start_m=1.25e-06`、`wavelength_stop_m=1.37e-06`
+    - 网格：`mesh_dx_m=2e-08`、`mesh_dy_m=2e-08`、`mesh_dz_m=2e-08`
+    - 监视器：`monitors=dft_xy,dft_xz,port_output`
+- 下一步：等待你确认 Step 4 测试通过后，再执行 Step 5
+
+## 2026-04-02 - Step 5（已完成，等待你确认）
+
+- 当前步骤：实施计划 Step 5（完成监视器与目标函数读取链路）
+- 完成状态：已完成（未进入 Step 6）
+- 本步动作：
+  - 完整阅读 `memory-bank/` 全部文件后开始实施。
+  - 新增监视器读取模块：`src/optimizer/monitor_reader.py`
+    - 从 Step 4 场数据读取监视器相关指标：
+      - `input_power_proxy`（`Ex_xy` 中心切片均方）
+      - `output_power_proxy`（`Ex_xz` 中心切片均方）
+      - `coupling_efficiency_proxy`
+      - `leakage_penalty_proxy`
+    - 输出 `monitor_source` 字段，记录监视器数据来源与计算口径。
+  - 新增目标函数前向模块：`src/optimizer/objective_forward.py`
+    - 仅实现前向目标值计算（不含优化）：
+      - `objective_value = coupling_efficiency_proxy - leakage_penalty_proxy`
+  - 新增 Step 5 编排模块：`src/pipeline/step5_forward_objective.py`
+    - 复用 Step 4 产出场数据；
+    - 读取监视器结果并计算单次目标函数；
+    - 输出 `monitor_results.json`、`objective_forward.json`；
+    - 在日志中记录目标函数公式、目标值与数据来源追溯信息。
+  - 更新入口：`src/pipeline/main.py`
+    - 新增 `--stage step5` 分支。
+- 验证结果：
+  - 执行命令（同参重复两次）：
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step5 --config artifacts/runs/step4-static.json --run-id smoke-step5-a`
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step5 --config artifacts/runs/step4-static.json --run-id smoke-step5-b`
+  - 两次目标函数值一致：
+    - `objective_value=0.995410126951106`
+    - 波动：`0.0`（在可接受范围内）
+  - 已生成并可读取：
+    - `artifacts/runs/smoke-step5-a/monitor_results.json`
+    - `artifacts/runs/smoke-step5-a/objective_forward.json`
+    - `artifacts/runs/smoke-step5-b/objective_forward.json`
+    - `artifacts/logs/smoke-step5-a.log`
+  - 可追溯性：
+    - 日志包含 `objective_data_source=monitor_results.metrics.{coupling_efficiency_proxy,leakage_penalty_proxy}`
+    - `monitor_results.json` 包含 `monitor_source` 字段与监视器口径说明。
+- 下一步：等待你确认 Step 5 测试通过后，再执行 Step 6
+
+## 2026-04-02 - Step 6（已完成，等待你确认）
+
+- 当前步骤：实施计划 Step 6（迁移制造约束项：滤波/投影/惩罚）
+- 完成状态：已完成（未进入 Step 7）
+- 本步动作：
+  - 完整阅读 `memory-bank/` 全部文件后开始实施。
+  - 新增制造约束模块：`src/optimizer/manufacturing_constraints.py`
+    - 输入：参数场（`input_parameter_field`）
+    - 输出：约束后参数场（`output_parameter_field`）、惩罚值（`penalty_value`）、生效约束列表（`active_constraints`）
+    - 约束能力：
+      - `filter`：邻域平滑滤波
+      - `projection`：tanh 投影
+      - `penalty`：基于相邻梯度的制造惩罚
+    - 三个约束均为独立开关，可单独启停。
+  - 新增 Step 6 编排：`src/pipeline/step6_constraints_forward.py`
+    - 复用 Step 5 前向目标值；
+    - 执行制造约束并计算 `constrained_objective_value = base_objective_value - penalty_value`；
+    - 输出 `constraints_result.json` 并将结果写入 `manifest.json` 与日志。
+  - 更新统一入口：`src/pipeline/main.py`
+    - 新增 `--stage step6` 分支。
+  - 新增 Step 6 验证配置（单开关 + 全关闭）：
+    - `artifacts/runs/step6-all-off.json`
+    - `artifacts/runs/step6-filter-only.json`
+    - `artifacts/runs/step6-projection-only.json`
+    - `artifacts/runs/step6-penalty-only.json`
+- 验证结果：
+  - 执行命令（4 组）：
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step6 --config artifacts/runs/step6-all-off.json --run-id smoke-step6-off`
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step6 --config artifacts/runs/step6-filter-only.json --run-id smoke-step6-filter`
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step6 --config artifacts/runs/step6-projection-only.json --run-id smoke-step6-proj`
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step6 --config artifacts/runs/step6-penalty-only.json --run-id smoke-step6-pen`
+  - 全关闭约束（`step6-all-off`）：
+    - `penalty_value=0.0`
+    - `constrained_objective_value == base_objective_value`（回退到纯性能目标）
+  - 单独启用滤波（`step6-filter-only`）：
+    - `active_constraints=filter`
+    - 参数场发生变化（`field_l1_diff=0.188965428198938`）
+  - 单独启用投影（`step6-projection-only`）：
+    - `active_constraints=projection`
+    - 参数场发生变化（`field_l1_diff=9.04829489240065`）
+  - 单独启用惩罚（`step6-penalty-only`）：
+    - `active_constraints=penalty`
+    - `penalty_value=0.012904726100544456`
+    - `constrained_objective_value` 从 `0.995410126951106` 下降到 `0.9825054008505615`
+  - 已生成并可读取：
+    - `artifacts/runs/smoke-step6-off/constraints_result.json`
+    - `artifacts/runs/smoke-step6-filter/constraints_result.json`
+    - `artifacts/runs/smoke-step6-proj/constraints_result.json`
+    - `artifacts/runs/smoke-step6-pen/constraints_result.json`
+    - `artifacts/logs/smoke-step6-pen.log`
+- 下一步：等待你确认 Step 6 测试通过后，再执行 Step 7
+
+## 2026-04-02 - Step 7（已完成，等待你确认）
+
+- 当前步骤：实施计划 Step 7（建立优化器最小版本）
+- 完成状态：已完成（未进入 Step 8）
+- 本步动作：
+  - 完整阅读 `memory-bank/` 全部文件后开始实施。
+  - 新增最小优化器模块：`src/optimizer/minimal_optimizer.py`
+    - 策略：有限差分近似梯度（central difference）+ 梯度上升。
+    - 支持配置项：
+      - `max_steps`
+      - `learning_rate`
+      - `grad_epsilon`
+      - `min_delta`（停止条件）
+    - 每步输出：目标值、惩罚值、目标变化量、梯度范数。
+  - 新增 Step 7 编排：`src/pipeline/step7_minimal_optimizer.py`
+    - 复用 Step 6 结果；
+    - 执行最小优化迭代；
+    - 输出优化历史与最终参数快照；
+    - 将优化摘要写入 `manifest.json` 和日志。
+  - 更新统一入口：`src/pipeline/main.py`
+    - 新增 `--stage step7` 分支。
+  - 新增 Step 7 测试配置：`artifacts/runs/step7-minimal.json`
+    - 设置 `max_steps=6`、`learning_rate=0.4`、`grad_epsilon=0.001`、`min_delta=1e-8`。
+- 验证结果：
+  - 执行命令：
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step7 --config artifacts/runs/step7-minimal.json --run-id smoke-step7`
+  - 运行结果：成功，输出 `step7_success`。
+  - 过程指标（6 步）：
+    - 初始约束后目标值（Step 6）：`0.9825054008505615`
+    - 优化最终目标值（Step 7）：`0.9836698621931196`
+    - 最终惩罚值：`0.011740264757986372`
+    - 停止原因：`max_steps_reached`
+  - 已生成并可读取：
+    - `artifacts/runs/smoke-step7/optimization_history.json`
+    - `artifacts/runs/smoke-step7/final_parameter_snapshot.json`
+    - `artifacts/runs/smoke-step7/manifest.json`
+    - `artifacts/logs/smoke-step7.log`
+  - 日志包含逐步指标记录（`optimizer_step=... objective=... penalty=... delta=... grad_norm=...`）。
+- 下一步：等待你确认 Step 7 测试通过后，再执行 Step 8
+
+## 2026-04-02 - Step 7（实仿布局补全复查）
+
+- 当前步骤：Step 7 补充修正（真实 Lumerical 布局模型补全与复查）
+- 完成状态：已完成（未进入 Step 8）
+- 本步动作：
+  - 针对用户反馈“`.fsp` 中缺少衬底/波导/监视器可见结构”，补全真实后端建模。
+  - 更新 `src/backend/lumerical_real.py`：
+    - 补充衬底与上包层；
+    - 补充输入/输出波导、中心 Si 耦合区与 SiN overlay；
+    - 补充命名清晰的源与监视器对象；
+    - 增加材料自动回退（SiN 从 Luke/Phillip/Kischkat 兜底）；
+    - 增加 `backend.save_layout_only` 模式，用于快速布局复查。
+  - 新增布局复查配置：`artifacts/runs/step4-real-layout-review.json`。
+  - 生成新复查文件：
+    - `artifacts/runs/smoke-step4-real-layout-v2/smoke-step4-real-layout-v2.fsp`
+- 验证结果：
+  - 运行命令：
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step4 --config artifacts/runs/step4-real-layout-review.json --run-id smoke-step4-real-layout-v2`
+  - 运行结果：成功，输出 `step4_success` 与 `fsp_file=...smoke-step4-real-layout-v2.fsp`
+  - 通过 Lumerical API 复查对象存在性（均 OK）：
+    - `substrate_sio2`（SiO2）
+    - `top_cladding_sio2`（SiO2）
+    - `si_input_wg` / `si_output_wg` / `si_coupler_core`（Si）
+    - `sin_overlay`（Si3N4 - Luke）
+    - `src_input`、`dft_xy`、`dft_xz`、`port_output`
+- 下一步：等待你确认该 `.fsp` 复查通过后，再继续后续功能（仍不进入 Step 8）
+
+## 2026-04-02 - Step 7（几何映射纠偏复查）
+
+- 当前步骤：Step 7 映射纠偏（Tidy3D 几何参数到 Lumerical 几何放置公式对齐）
+- 完成状态：已完成（未进入 Step 8）
+- 本步动作：
+  - 根据用户反馈“位置完全不对”，回查 `Autograd16BilayerCoupler_code_only.py` 中几何定位公式。
+  - 更新 `src/backend/lumerical_real.py` 的布局构建逻辑，按原脚本公式重建：
+    - `center_SiN_z`
+    - `center_Si_z`
+    - `center_Si_etch_z`
+    - `center_source_z`
+    - `center_waveguide_x`
+    - `center_design_x`
+  - 将对象布局改为与原脚本语义一致：
+    - `substrate_sio2`（实为 Si substrate，命名延续）
+    - `si_input_wg`
+    - `si_design_region`
+    - `sin_overlay`
+    - `src_input`
+    - `port_output`
+    - `dft_xy`、`dft_xz`
+  - 新增严格对齐 Tidy3D 常量的复查配置：
+    - `artifacts/runs/step4-real-layout-mapped.json`
+    - 包含 `size_sim_x/y/z=6.62/6.62/4.78 um`、`thick_SiN=600 nm`、`etch=160 nm` 等。
+  - 生成新复查文件：
+    - `artifacts/runs/smoke-step4-real-layout-v3/smoke-step4-real-layout-v3.fsp`
+- 验证结果：
+  - 运行命令：
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step4 --config artifacts/runs/step4-real-layout-mapped.json --run-id smoke-step4-real-layout-v3`
+  - 运行结果：成功，输出 `step4_success` 和 `fsp_file=...v3.fsp`
+  - 通过 Lumerical API 对关键对象坐标做数值核对（全部匹配原公式）：
+    - `si_input_wg.x = -3.31e-6`
+    - `si_design_region.x ≈ 0`
+    - `si_design_region.z = 2.7e-7`
+    - `sin_overlay.z = 7.8e-7`
+    - `src_input.z = 1.735e-6`
+    - `port_output.x = -2.655e-6`
+- 下一步：等待你复查 `smoke-step4-real-layout-v3.fsp` 后确认
+
+## 2026-04-02 - Step 7（官方文档对齐二次修复）
+
+- 当前步骤：Step 7 二次纠偏（按 AdjointPlugin6 + Lumerical 官方脚本文档重构几何映射）
+- 完成状态：已完成（未进入 Step 8）
+- 本步动作：
+  - 根据用户给出的 notebook 片段（`AdjointPlugin6GratingCoupler`）重构几何派生参数：
+    - `size_x/size_y/size_z`
+    - `center_z`
+    - `dr_center_x`
+    - `mon_pos_x`
+    - `src_pos_z`
+  - 更新 `src/backend/lumerical_real.py`：
+    - 采用 notebook 参数口径：`w_thick/w_width/w_length/box_thick/gc_width/gc_length/border_buffer/pml_spacing/dr_grid_size`；
+    - 采用 Lumerical 官方脚本对象方式：
+      - `addrect` 构建几何层；
+      - `addgaussian` 构建高斯源；
+      - `adddftmonitor` 构建场/端口面监视器；
+      - FDTD 区域中心与 span 显式设置。
+    - 将“无限大对象”裁剪为仿真区域范围，修复布局显示畸变。
+  - 使用修正配置重建复查文件：
+    - `artifacts/runs/step4-real-layout-mapped.json`
+    - `artifacts/runs/smoke-step4-real-layout-v5/smoke-step4-real-layout-v5.fsp`
+- 验证结果：
+  - 运行命令：
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step4 --config artifacts/runs/step4-real-layout-mapped.json --run-id smoke-step4-real-layout-v5`
+  - 运行结果：成功，生成新 `.fsp`。
+  - 关键对象读回坐标（Lumerical API，`v5`）：
+    - `FDTD`: `x span=6.106e-6`, `y span=5.892e-6`, `z span=3.392e-6`
+    - `waveguide_si`: `x=-2.553e-6`, `x span=1.0e-6`
+    - `design_region_placeholder`: `x≈1.07e-7`, `x span=4.32e-6`, `z=8.0e-7`
+    - `src_input`: `x≈1.07e-7`, `z=9.6e-7`
+    - `port_output`: `x=-2.7255e-6`, `y span=1.5e-6`, `z span=1.1e-6`
+- 下一步：等待用户复查 `smoke-step4-real-layout-v5.fsp` 并确认几何映射是否达标
+
+## 2026-04-02 - 沟通纠偏规则补充（AGENTS）
+
+- 当前步骤：针对“曲解用户意图”的复盘与规则固化
+- 完成状态：已完成
+- 本步动作：
+  - 在 `AGENTS.md` 新增“映射与复现防错规则（强制）”，重点约束：
+    - 禁止经验近似映射替代参考源码公式；
+    - 用户指定参考片段时以其为主真值源；
+    - 涉及 Lumerical API 必须先核对官方文档；
+    - 提交前必须给出对象 center/span 的数值核对清单；
+    - 用户反馈“位置不对”时先停后纠偏，未经确认不得推进下一步。
+- 验证结果：
+  - `AGENTS.md` 已更新并可读取。
+- 下一步：执行 Step 8（结果绘图模块）
+
+## 2026-04-02 - Step 8（已完成，等待你确认）
+
+- 当前步骤：实施计划 Step 8（实现结果绘图模块）
+- 完成状态：已完成（未进入 Step 9）
+- 本步动作：
+  - 新增绘图模块：`src/postprocess/plot_step8.py`
+    - `plot_structure_density`：输出结构密度图（Si / SiN 双子图）
+    - `plot_field_distribution`：输出场分布图（XY / XZ 双子图）
+    - `plot_objective_history`：输出目标函数历史曲线（含 penalty 对照）
+  - 新增 Step 8 编排：`src/pipeline/step8_plot_results.py`
+    - 复用 Step 7 产物；
+    - 缺失输入时报错（非静默）；
+    - 统一输出到 `artifacts/figures/<run_id>__*.png`；
+    - 更新 `manifest.json` 与日志。
+  - 更新入口：`src/pipeline/main.py`
+    - 新增 `--stage step8` 分支。
+  - 新增 Step 8 配置：`artifacts/runs/step8-minimal.json`。
+- 验证结果：
+  - 执行命令：
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step8 --config artifacts/runs/step8-minimal.json --run-id smoke-step8`
+  - 运行结果：成功，输出 `step8_success`。
+  - 已生成三类图像（命名符合约定）：
+    - `artifacts/figures/smoke-step8__structure_density.png`
+    - `artifacts/figures/smoke-step8__field_distribution.png`
+    - `artifacts/figures/smoke-step8__objective_history.png`
+  - 关联记录已写入：
+    - `artifacts/runs/smoke-step8/manifest.json`
+    - `artifacts/logs/smoke-step8.log`
+- 下一步：等待你确认 Step 8 测试通过后，再执行 Step 9
+
+## 2026-04-02 - Step 9（已完成，等待你确认）
+
+- 当前步骤：实施计划 Step 9（实现 GDS 导出流程）
+- 完成状态：已完成（未进入 Step 10）
+- 本步动作：
+  - 完整阅读 `memory-bank/` 全部文件后开始实施。
+  - 新增 GDS 导出模块：`src/postprocess/gds_export_step9.py`
+    - 优先使用 Lumerical 原生 GDS 脚本命令：
+      - `gdsopen`
+      - `gdsbegincell`
+      - `gdsaddrect`
+      - `gdsendcell`
+      - `gdsclose`
+    - 备选回退：`gdstk`（仅在原生失败时尝试）。
+    - 支持层映射与导出参数：
+      - `layer_si`
+      - `layer_sin`
+      - `threshold`
+      - `min_feature_m`
+      - `cell_name`
+  - 新增 Step 9 编排：`src/pipeline/step9_export_gds.py`
+    - 复用 Step 8 产物；
+    - 生成 `.gds`；
+    - 写入 manifest 与日志导出摘要。
+  - 更新入口：`src/pipeline/main.py`
+    - 新增 `--stage step9` 分支。
+  - 新增 Step 9 配置：`artifacts/runs/step9-minimal.json`。
+- 验证结果：
+  - 执行命令：
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step9 --config artifacts/runs/step9-minimal.json --run-id smoke-step9`
+  - 运行结果：成功，输出 `step9_success`。
+  - 导出结果：
+    - `artifacts/gds/smoke-step9.gds`（文件存在，大小 2740 bytes）
+    - 导出后端：`lumerical_native_gds_commands`
+    - 层映射：`Si -> layer 1`，`SiN -> layer 2`
+    - 几何数量：`Si 21`、`SiN 20`
+  - 关联记录已写入：
+    - `artifacts/runs/smoke-step9/manifest.json`
+    - `artifacts/logs/smoke-step9.log`
+- 下一步：等待你确认 Step 9 测试通过后，再执行 Step 10
+
+## 2026-04-02 - Step 10（已完成，等待你确认）
+
+- 当前步骤：实施计划 Step 10（构建端到端 Pipeline）
+- 完成状态：已完成（未进入 Step 11）
+- 本步动作：
+  - 完整阅读 `memory-bank/` 全部文件后开始实施。
+  - 新增端到端编排模块：`src/pipeline/step10_end_to_end.py`
+    - 顺序串联 `step4 -> step5 -> step6 -> step7 -> step8 -> step9`；
+    - 增加阶段化日志（`step10_stage_start/success/failed`）；
+    - 任一阶段失败立即中止，并记录 `failed_stage` 与错误信息；
+    - 输出完整运行元数据：`artifacts/runs/<run_id>/step10_metadata.json`。
+  - 更新阶段模块接口：
+    - `src/pipeline/step5_forward_objective.py`
+    - `src/pipeline/step6_constraints_forward.py`
+    - `src/pipeline/step7_minimal_optimizer.py`
+    - `src/pipeline/step8_plot_results.py`
+    - `src/pipeline/step9_export_gds.py`
+    - 新增参数 `run_prerequisite_steps`，用于 Step 10 编排时避免重复递归调用前置阶段。
+  - 更新入口：`src/pipeline/main.py`
+    - 新增 `--stage step10` 分支。
+  - 新增配置：`artifacts/runs/step10-minimal.json`（最小端到端验证配置）。
+  - 为保证最小测试在无 `gdstk` 且 Lumerical GDS 消息服务异常时可继续完成，扩展 GDS 导出兜底：
+    - 更新 `src/postprocess/gds_export_step9.py`
+    - 增加纯 Python 最小 GDS 写出后端 `minimal_python_gds_writer`（仅在 native + gdstk 均不可用时启用）。
+  - 修复日志覆盖问题：
+    - 更新 `src/pipeline/step4_static_sim.py`，改为日志追加写入，避免覆盖 `step10_start`。
+- 验证结果：
+  - 执行命令：
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step10 --config artifacts/runs/step10-minimal.json --run-id smoke-step10-v2`
+  - 运行结果：成功，输出 `step10_success`。
+  - 阶段化日志验证：
+    - `artifacts/logs/smoke-step10-v2.log` 包含 `step10_start`、每阶段 `step10_stage_start/success`、`step10_success`。
+  - 元数据与产物清单：
+    - `artifacts/runs/smoke-step10-v2/step10_metadata.json`（状态、阶段结果、失败阶段字段、产物清单）
+    - `artifacts/runs/smoke-step10-v2/manifest.json`（新增 `pipeline` 摘要与 `step10_metadata` 文件索引）
+  - 端到端产物完整：
+    - 场数据、目标函数、约束结果、优化历史、最终参数快照、三类图像、GDS 均已生成。
+  - 本次 GDS 导出后端：
+    - `gds_backend=minimal_python_gds_writer`（由当前环境 native license messaging 失败触发兜底）。
+- 下一步：等待你确认 Step 10 测试通过后，再执行 Step 11
+
+## 2026-04-03 - Step 11（已完成，等待你确认）
+
+- 当前步骤：实施计划 Step 11（建立自动化测试基线）
+- 完成状态：已完成（未进入 Step 12）
+- 本步动作：
+  - 完整阅读 `memory-bank/` 全部文件后开始实施。
+  - 新增映射规则结构化模块：`src/config/mapping_rules.py`
+    - 固化核心映射规则分组（仿真区域、维度、源、监视器、边界、PML 等）；
+    - 提供 `required_mapping_groups()` 供测试断言覆盖范围。
+  - 更新 Step 9 导出路径规则实现：`src/pipeline/step9_export_gds.py`
+    - 新增 `build_gds_output_path(run_id)`；
+    - 统一 GDS 输出路径规则为 `artifacts/gds/<run_id>.gds`，并用于运行逻辑与单测复用。
+  - 建立快速测试档位配置：`artifacts/runs/step11-fast.json`
+    - 优化步数降为 `max_steps=1`；
+    - `lumapi_path` 指向不存在路径，触发快速失败并进入本地 GDS 兜底后端；
+    - 用于可控时间内执行最小端到端集成测试。
+  - 新增单元测试：
+    - `tests/unit/test_validate_params.py`（参数校验）
+    - `tests/unit/test_mapping_rules.py`（映射规则覆盖）
+    - `tests/unit/test_objective_forward.py`（目标函数计算）
+    - `tests/unit/test_step9_paths.py`（导出路径规则）
+  - 新增集成测试：
+    - `tests/integration/test_step10_fast_pipeline.py`
+    - 覆盖最小端到端流程，验证产物存在、状态成功、失败阶段为空。
+  - 环境补齐：
+    - 由于 `.venv` 初始缺少 `pip/pytest`，先执行 `ensurepip` 再安装 `pytest`。
+- 验证结果：
+  - 执行命令：
+    - `.venv\\Scripts\\python.exe -m pytest tests/unit tests/integration -q`
+  - 运行结果：`8 passed`
+  - 测试耗时：`8.01s`
+  - 警告信息（不影响通过）：
+    - `datetime.utcnow()` 的弃用警告（来自 `src/postprocess/gds_export_step9.py`）
+    - pytest cache 写入权限警告（当前环境权限限制）
+- 下一步：等待你确认 Step 11 测试通过后，再执行 Step 12
+
+## 2026-04-03 - Step 12（已完成）
+
+- 当前步骤：实施计划 Step 12（对齐 PRD 验收并冻结版本）
+- 完成状态：已完成
+- 本步动作：
+  - 完整阅读 `memory-bank/` 全部文件后开始实施。
+  - 执行 Step12 验收运行：
+    - `.venv\\Scripts\\python.exe -m src.pipeline.main --stage step10 --config artifacts/runs/step10-minimal.json --run-id smoke-step12`
+  - 复核自动化测试基线：
+    - `.venv\\Scripts\\python.exe -m pytest tests/unit tests/integration -q`
+    - 并落盘测试报告：`artifacts/logs/step12-pytest.txt`
+  - 新增 Step12 验收报告：`docs/step12-acceptance-report.md`
+    - 按 `docs/acceptance-checklist.md` 的 A/B/C 项逐条给出结论与证据路径；
+    - 记录风险接受项（native GDS license messaging 风险与回退策略）。
+  - 新增交付文档：
+    - `README.md`（可运行环境 + 如何运行）
+    - `requirements.txt`（安装包清单）
+- 验证结果：
+  - 端到端验收 run：`smoke-step12` 成功（`step10_success`）。
+  - 验收证据产物齐全：
+    - 参数与场数据：`config.snapshot.json`、`field_data_minimal.json`
+    - 目标函数与约束：`objective_forward.json`、`constraints_result.json`
+    - 优化轨迹：`optimization_history.json`、`final_parameter_snapshot.json`
+    - 绘图产物：`artifacts/figures/smoke-step12__*.png`
+    - GDS：`artifacts/gds/smoke-step12.gds`
+    - 运行清单：`artifacts/runs/smoke-step12/manifest.json`
+    - 元数据：`artifacts/runs/smoke-step12/step10_metadata.json`
+  - 测试基线结果：`8 passed, 2 warnings`（详见 `artifacts/logs/step12-pytest.txt`）。
+- 下一步：无（Step1-Step12 已完成，等待你验收）

@@ -1,0 +1,9 @@
+{
+  "objective_name": "forward_only_coupling_minus_leakage",
+  "objective_value": 0.995410126951106,
+  "formula": "coupling_efficiency_proxy - leakage_penalty_proxy",
+  "terms": {
+    "coupling_efficiency_proxy": 0.9999872512802862,
+    "leakage_penalty_proxy": 0.004577124329180243
+  }
+}

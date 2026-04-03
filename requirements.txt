@@ -1,0 +1,10 @@
+﻿# Runtime dependencies
+tidy3d>=2.10.2
+numpy>=1.26
+matplotlib>=3.8
+
+# Testing
+pytest>=9.0
+
+# Optional: fallback GDS backend (used when native Lumerical GDS export unavailable)
+gdstk>=0.9

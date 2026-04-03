@@ -1,0 +1,94 @@
+{
+  "run_id": "smoke-step12",
+  "stage": "step10_end_to_end_pipeline",
+  "files": {
+    "config_snapshot": "artifacts\\runs\\smoke-step12\\config.snapshot.json",
+    "field_data": "artifacts\\runs\\smoke-step12\\field_data_minimal.json",
+    "log": "artifacts\\logs\\smoke-step12.log",
+    "monitor_results": "artifacts\\runs\\smoke-step12\\monitor_results.json",
+    "objective_forward": "artifacts\\runs\\smoke-step12\\objective_forward.json",
+    "constraints_result": "artifacts\\runs\\smoke-step12\\constraints_result.json",
+    "optimization_history": "artifacts\\runs\\smoke-step12\\optimization_history.json",
+    "final_parameter_snapshot": "artifacts\\runs\\smoke-step12\\final_parameter_snapshot.json",
+    "figure_structure_density": "artifacts\\figures\\smoke-step12__structure_density.png",
+    "figure_field_distribution": "artifacts\\figures\\smoke-step12__field_distribution.png",
+    "figure_objective_history": "artifacts\\figures\\smoke-step12__objective_history.png",
+    "gds": "artifacts\\gds\\smoke-step12.gds",
+    "step10_metadata": "artifacts\\runs\\smoke-step12\\step10_metadata.json"
+  },
+  "summary": {
+    "wavelength_start_m": 1.25e-06,
+    "wavelength_stop_m": 1.37e-06,
+    "mesh_dx_m": 2e-08,
+    "mesh_dy_m": 2e-08,
+    "mesh_dz_m": 2e-08,
+    "monitor_names": [
+      "dft_xy",
+      "dft_xz",
+      "port_output"
+    ]
+  },
+  "objective": {
+    "objective_name": "forward_only_coupling_minus_leakage",
+    "objective_value": 0.995410126951106,
+    "formula": "coupling_efficiency_proxy - leakage_penalty_proxy",
+    "terms": {
+      "coupling_efficiency_proxy": 0.9999872512802862,
+      "leakage_penalty_proxy": 0.004577124329180243
+    }
+  },
+  "monitor_source": {
+    "file_field_data": "field_data_minimal.json",
+    "used_monitors": [
+      "dft_xy",
+      "dft_xz",
+      "port_output"
+    ],
+    "dft_xy_proxy": "Ex_xy center row mean-square as input power",
+    "port_output_proxy": "Ex_xz center row mean-square as output power"
+  },
+  "constrained_objective_value": 0.9825054008505615,
+  "optimizer": {
+    "final_objective_value": 0.9836698621931196,
+    "final_penalty_value": 0.011740264757986372,
+    "stop_reason": "max_steps_reached"
+  },
+  "gds_export": {
+    "export_backend": "minimal_python_gds_writer",
+    "layer_si": 1,
+    "layer_sin": 2,
+    "num_rectangles_si": 21,
+    "num_rectangles_sin": 20,
+    "cell_name": "GC_TOP"
+  },
+  "pipeline": {
+    "status": "success",
+    "failed_stage": null,
+    "stages": [
+      {
+        "stage": "step4",
+        "status": "success"
+      },
+      {
+        "stage": "step5",
+        "status": "success"
+      },
+      {
+        "stage": "step6",
+        "status": "success"
+      },
+      {
+        "stage": "step7",
+        "status": "success"
+      },
+      {
+        "stage": "step8",
+        "status": "success"
+      },
+      {
+        "stage": "step9",
+        "status": "success"
+      }
+    ]
+  }
+}

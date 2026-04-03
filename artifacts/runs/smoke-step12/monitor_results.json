@@ -1,0 +1,18 @@
+{
+  "monitor_source": {
+    "file_field_data": "field_data_minimal.json",
+    "used_monitors": [
+      "dft_xy",
+      "dft_xz",
+      "port_output"
+    ],
+    "dft_xy_proxy": "Ex_xy center row mean-square as input power",
+    "port_output_proxy": "Ex_xz center row mean-square as output power"
+  },
+  "metrics": {
+    "input_power_proxy": 0.11936399842862715,
+    "output_power_proxy": 0.11936247669046726,
+    "coupling_efficiency_proxy": 0.9999872512802862,
+    "leakage_penalty_proxy": 0.004577124329180243
+  }
+}

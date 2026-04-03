@@ -1,0 +1,63 @@
+{
+  "simulation": {
+    "dimension": "3D",
+    "x_span_m": 8.0e-6,
+    "y_span_m": 6.0e-6,
+    "z_span_m": 4.0e-6,
+    "mesh": {
+      "dx_m": 2.0e-8,
+      "dy_m": 2.0e-8,
+      "dz_m": 2.0e-8
+    },
+    "boundary": {
+      "x_min": "PML",
+      "x_max": "PML",
+      "y_min": "PML",
+      "y_max": "PML",
+      "z_min": "PML",
+      "z_max": "PML",
+      "pml_layers": 12,
+      "pml_profile": "standard"
+    }
+  },
+  "geometry": {
+    "device_type": "bilayer_coupler",
+    "si_thickness_m": 2.2e-7,
+    "sin_thickness_m": 3.5e-7,
+    "etch_depth_m": 7.0e-8
+  },
+  "materials": {
+    "si": "Si (Silicon) - Palik",
+    "sin": "Si3N4 (Silicon Nitride) - Palik",
+    "cladding": "SiO2 (Glass) - Palik"
+  },
+  "source": {
+    "type": "mode",
+    "injection_axis": "x",
+    "wavelength_start_m": 1.25e-6,
+    "wavelength_stop_m": 1.37e-6
+  },
+  "monitors": {
+    "dft_xy": {
+      "enabled": true,
+      "monitor_type": "2D Z-normal"
+    },
+    "dft_xz": {
+      "enabled": true,
+      "monitor_type": "2D Y-normal"
+    },
+    "port_output": {
+      "enabled": true,
+      "mode_index": 1
+    }
+  },
+  "design": {
+    "si_pixel_size_m": 1.5e-8,
+    "sin_pixel_size_m": 1.5e-8,
+    "radius_si_m": 1.0e-7,
+    "radius_sin_m": 1.0e-7,
+    "beta_si": 5.0,
+    "beta_sin": 5.0,
+    "beta_penalty": 5.0
+  }
+}
