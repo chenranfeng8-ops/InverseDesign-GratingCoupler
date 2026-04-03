@@ -524,4 +524,8 @@
     - 运行清单：`artifacts/runs/smoke-step12/manifest.json`
     - 元数据：`artifacts/runs/smoke-step12/step10_metadata.json`
   - 测试基线结果：`8 passed, 2 warnings`（详见 `artifacts/logs/step12-pytest.txt`）。
+  - 远端上传状态：
+    - 已提交本地 commit：`1dab5ab`
+    - 已尝试推送：`git push https://github.com/chenranfeng8-ops/InverseDesign-GratingCoupler.git master:main`
+    - 结果：失败（当前环境无法连接 `github.com:443`）。
 - 下一步：无（Step1-Step12 已完成，等待你验收）
